@@ -1,0 +1,55 @@
+<!--
+  Markup compartilhado pelas duas variações do intro (index.html e v2.html).
+  Injetado em build e em dev pelo plugin `html-includes` do vite.config.js —
+  as duas páginas precisam ser byte a byte iguais no DOM pra comparação ser
+  justa; o que difere entre elas é só o script de timeline e a classe .v2.
+-->
+<div id="loader" class="loader">
+  <div id="loader-grid" class="loader-grid">
+    <p id="loader-percent" class="loader-percent">0%</p>
+  </div>
+</div>
+
+<div id="hero-media" class="hero-media">
+  <img id="hero-media-img" class="hero-media__img" src="/assets/hero-photo.jpg" alt="" />
+  <div id="hero-overlay" class="hero-media__overlay"></div>
+</div>
+
+<section id="hero" class="hero">
+  <div class="hero__content">
+    <nav class="nav">
+      <a class="nav__logo" href="#" aria-label="FIA Digital">
+        <img src="/assets/logo.svg" alt="FIA Digital" />
+      </a>
+      <div class="nav__menu">
+        <div class="nav__links">
+          <a href="#">Quem Somos</a>
+          <a href="#">Cursos</a>
+        </div>
+        <a class="nav__cta" href="#">
+          Entre em Contato
+          <img src="/assets/arrow.svg" alt="" />
+        </a>
+      </div>
+    </nav>
+
+    <h1 id="hero-headline" class="hero__headline">
+      Autonomia <br />
+      para estudar. Profundidade para liderar transformações.
+    </h1>
+
+    <div class="hero__subtext">
+      <p class="hero__subtext-title">A flexibilidade do digital com o rigor acadêmico da FIA</p>
+      <p class="hero__subtext-body">
+        Desenvolva repertório técnico e pensamento crítico no seu ritmo para liderar as transformações do mercado.
+      </p>
+    </div>
+
+    <img src="/assets/dots-decorative.svg" class="hero__dots-decorative" alt="" />
+  </div>
+</section>
+
+<nav class="version-switch" aria-label="Versão da animação">
+  <a href="/" data-version="1">v1</a>
+  <a href="/v2.html" data-version="2">v2</a>
+</nav>

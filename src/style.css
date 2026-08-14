@@ -1,0 +1,356 @@
+:root {
+  --color-green-dark: #084734;
+  --color-teal: #08e7c7;
+  /* Cor do gradiente do grid na coluna central (COLOR_START em grid.js).
+     .hero-media assume o lugar do dot central, então precisa da MESMA cor. */
+  --color-lime: #c2fa75;
+  --dot-size: 16px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #ffffff;
+  overflow-x: hidden;
+  /* O Figma fixa o eixo óptico da variable font em 14 (corte "texto") pra
+     todo o texto, independente do tamanho — sem isso o browser escolhe o
+     corte automaticamente por font-size e o headline grande destoa do design. */
+  font-variation-settings: '"opsz" 14';
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Stage 1: loader ---------- */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.loader-grid {
+  position: relative;
+  width: var(--grid-width, 1318px);
+  height: var(--grid-height, 569px);
+}
+
+.loader-dot {
+  position: absolute;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  border-radius: 3px;
+  opacity: 0;
+}
+
+.loader-percent {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  margin: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 400;
+  font-size: 72px;
+  line-height: 1.2;
+  color: var(--color-green-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Morph object: dot central -> foto -> background do hero ---------- */
+
+.hero-media {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: var(--dot-size);
+  height: var(--dot-size);
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  z-index: 10;
+  background: var(--color-lime);
+  border-radius: 3px;
+  opacity: 0;
+  will-change: width, height, opacity;
+}
+
+.hero-media__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 35%;
+  opacity: 0;
+  transform: scale(1.3);
+  transform-origin: center;
+  will-change: transform, opacity;
+}
+
+.hero-media__overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.26);
+  opacity: 0;
+}
+
+/* ---------- Variação v2 (v2.html): a foto não cresce, o recorte é que abre ---------- */
+/* Aqui .hero-media já ocupa a viewport inteira com a foto no enquadramento
+   final desde o primeiro frame. Quem faz o papel do "dot que cresce" é o
+   clip-path: ele começa recortando exatamente os 16px do dot central (mesma
+   posição, mesmo raio) e abre até a tela toda. Como o recorte é medido em %,
+   ele continua certo se a janela for redimensionada antes da animação começar. */
+
+.v2 .hero-media {
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  transform: none;
+  border-radius: 0;
+  clip-path: inset(calc(50% - var(--dot-size) / 2) round 3px);
+  will-change: clip-path, opacity;
+}
+
+/* Sem parallax na v2: a imagem está parada no enquadramento de repouso o tempo
+   todo, então só a opacidade anima (o crossfade lime -> foto dentro do dot). */
+.v2 .hero-media__img {
+  transform: none;
+  will-change: opacity;
+}
+
+/* ---------- Stage 2: hero final ---------- */
+
+.hero {
+  position: relative;
+  z-index: 15;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* Container de conteúdo: limita nav/headline/subtexto/dots a 1276px
+   centralizados (largura útil do frame do Figma: 1440px - 2*82px de
+   margem). A foto de fundo (.hero-media) fica de fora disso, full-bleed. */
+.hero__content {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 1276px;
+  z-index: 12;
+}
+
+.nav {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 20px 0;
+}
+
+.nav__logo {
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.nav__logo img {
+  display: block;
+  width: 100px;
+  height: 93px;
+}
+
+.nav__menu {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  opacity: 0;
+  transform: translateY(-10px);
+}
+
+.nav__links {
+  display: flex;
+  gap: 40px;
+  align-items: center;
+}
+
+.nav__links a {
+  color: #ffffff;
+  font-size: 16px;
+}
+
+.nav__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.nav__cta img {
+  width: 6px;
+  height: 10px;
+}
+
+.hero__headline {
+  position: absolute;
+  left: 0;
+  bottom: 11.05%;
+  width: 35.11%;
+  min-width: 320px;
+  /* A caixa de 448px do Figma quebra "Profundidade para / liderar", deixando
+     "liderar" órfã — mas o frame de referência (anim-frames/anim-5.jpg) quebra
+     "Profundidade / para liderar". Medido em DM Sans 54px: "Profundidade para"
+     = 420px, então qualquer caixa < 420px reproduz a quebra do Figma. 400px dá
+     folga dos dois lados (a palavra mais longa, "transformações.", tem 368px). */
+  max-width: 400px;
+  margin: 0;
+  color: #ffffff;
+  font-weight: 400;
+  font-size: 54px;
+  line-height: 1.1;
+  /* Rede de segurança para outras larguras: o Chrome hoje ignora balance em
+     blocos que contêm <br> forçado (verificado nos dois sentidos), então quem
+     de fato controla a órfã aqui é o max-width acima. */
+  text-wrap: balance;
+  opacity: 0;
+}
+
+.hero__subtext {
+  position: absolute;
+  right: 0;
+  bottom: 11.05%;
+  width: 32.29%;
+  min-width: 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+.hero__subtext-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.hero__subtext-body {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.hero__dots-decorative {
+  position: absolute;
+  left: 15.28%;
+  top: 48%;
+  width: 84.72%;
+  opacity: 0;
+}
+
+/* ---------- Seletor de versão (só pra comparar v1 x v2) ---------- */
+/* Fica escondido durante o intro pra não competir com a animação: o <body>
+   nasce com .is-loading no HTML e o JS remove ao final da timeline (ou de
+   imediato, no caminho de reduced-motion). */
+
+.version-switch {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 100;
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(8, 71, 52, 0.5);
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+
+body:not(.is-loading) .version-switch {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.version-switch a {
+  padding: 5px 11px;
+  border-radius: 999px;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.version-switch a:hover {
+  color: #ffffff;
+}
+
+html:not(.v2) .version-switch a[data-version='1'],
+.v2 .version-switch a[data-version='2'] {
+  background: var(--color-lime);
+  color: var(--color-green-dark);
+}
+
+/* ---------- Accessibility: prefers-reduced-motion ---------- */
+/* JS aplica .no-anim no <body> e pula a timeline; aqui só garantimos o estado final. */
+
+body.no-anim .loader {
+  display: none;
+}
+
+body.no-anim .hero-media {
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  transform: none;
+  opacity: 1;
+}
+
+/* Na v2 o elemento já nasce full-bleed; o que precisa sumir é o recorte. */
+.v2 body.no-anim .hero-media {
+  clip-path: none;
+}
+
+body.no-anim .hero-media__img,
+body.no-anim .hero-media__overlay,
+body.no-anim .nav__logo,
+body.no-anim .nav__menu,
+body.no-anim .hero__headline,
+body.no-anim .hero__subtext,
+body.no-anim .hero__dots-decorative {
+  opacity: 1;
+  transform: none;
+}
